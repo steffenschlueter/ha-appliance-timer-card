@@ -5,7 +5,7 @@
  * resources:  /local/appliance-timer-card.js  (JavaScript module)
  * card type:  custom:appliance-timer-card
  */
-const ATC_VERSION = "1.1.0";
+const ATC_VERSION = "0.1.1";
 const ATC_IDLE = ["standby", "not_connected", "unavailable", "unknown", "off", "idle", "none", ""];
 const ATC_ARC = "M 20.3 79.7 A 42 42 0 1 1 79.7 79.7"; // 270° arc, gap at the bottom
 
