@@ -5,7 +5,7 @@
  * resources:  /local/appliance-timer-card.js  (JavaScript module)
  * card type:  custom:appliance-timer-card
  */
-const ATC_VERSION = "1.0.0";
+const ATC_VERSION = "1.1.0";
 const ATC_IDLE = ["standby", "not_connected", "unavailable", "unknown", "off", "idle", "none", ""];
 const ATC_ARC = "M 20.3 79.7 A 42 42 0 1 1 79.7 79.7"; // 270° arc, gap at the bottom
 
@@ -147,6 +147,16 @@ ha-card { padding: 20px 22px 22px; overflow: hidden; }
 }
 .chip ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
 .chip .s { color: var(--secondary-text-color); }
+/* idle_style: icons */
+ha-card.compact { padding: 12px 16px; }
+.head.compact { margin-bottom: 0; }
+.glyphs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.glyph {
+  width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--atc-track); cursor: pointer;
+}
+.glyph:hover { background: color-mix(in srgb, var(--atc-accent) 18%, transparent); }
+.glyph ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 `;
@@ -162,7 +172,7 @@ class ApplianceTimerCard extends HTMLElement {
     config.appliances.forEach((a, i) => {
       if (!a.program && !a.timer) throw new Error(`Appliance ${i + 1}: set "program" or "timer"`);
     });
-    this._config = { title: "Appliances", layout: "auto", hide_when_idle: false, warn_minutes: 5, ...config };
+    this._config = { title: "Appliances", layout: "auto", hide_when_idle: false, idle_style: "full", warn_minutes: 5, ...config };
     this._key = null;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     if (this._hass) this._render();
@@ -268,6 +278,14 @@ class ApplianceTimerCard extends HTMLElement {
       ? `<div class="head"><span class="title">${c.title}</span>${running.length ? `<span class="count">${running.length} running</span>` : ""}</div>`
       : "";
     let body;
+    if (!running.length && c.idle_style === "icons") {
+      const glyphs = `<div class="glyphs">${items.map(({ a, i }) =>
+        `<div class="glyph" data-i="${i}" title="${a.name || "Appliance"}"><ha-icon icon="${a.icon || "mdi:power-plug"}"></ha-icon></div>`).join("")}</div>`;
+      const top = c.title ? `<div class="head compact"><span class="title">${c.title}</span>${glyphs}</div>` : glyphs;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card class="compact">${top}</ha-card>`;
+      this._bindClicks();
+      return;
+    }
     if (!running.length) {
       body = `<div class="idle-msg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>Nothing running</div>
         <div class="chips">${items.map(({ a, i }) =>
@@ -278,6 +296,10 @@ class ApplianceTimerCard extends HTMLElement {
       body = `<div class="list">${running.map(({ a, i }) => this._compactHtml(a, i)).join('<div class="sep"></div>')}</div>`;
     }
     this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${head}${body}</ha-card>`;
+    this._bindClicks();
+  }
+
+  _bindClicks() {
     this.shadowRoot.querySelectorAll("[data-i]").forEach((el) =>
       el.addEventListener("click", () => {
         const a = this._config.appliances[+el.dataset.i];
@@ -308,6 +330,8 @@ class ApplianceTimerCard extends HTMLElement {
       items.forEach(({ i, info }) => {
         const el = this.shadowRoot.querySelector(`.chip[data-i="${i}"]`);
         if (el) set(el, "idle", info.idleText);
+        const g = this.shadowRoot.querySelector(`.glyph[data-i="${i}"]`);
+        if (g) g.title = `${c.appliances[i].name || "Appliance"}: ${info.idleText}`;
       });
       return;
     }

@@ -4,7 +4,7 @@ A Home Assistant dashboard card that shows running appliances with a live countd
 
 - **One appliance running:** large gauge with the countdown and end time, plus Program / Progress / Runtime / Energy rows
 - **Several running:** compact rows, each with its own ring gauge and progress bar
-- **Nothing running:** a short "Nothing running" line with each appliance's current state (or hide the card completely)
+- **Nothing running:** a short "Nothing running" line with each appliance's current state, a compact row of glyphs (`idle_style: icons`), or hide the card completely
 - Turns amber in the last few minutes, blue when a timer is paused; tap an appliance to open its more-info dialog
 - Works with program-based appliances (program sensor + end-time sensor) and with plain `timer` helpers
 
@@ -40,6 +40,7 @@ appliances:
 | `title` | `Appliances` | Card title; set to `""` to hide it |
 | `layout` | `auto` | `auto` (large gauge for one appliance, compact for several), `hero`, `compact` |
 | `hide_when_idle` | `false` | Hide the whole card when nothing is running |
+| `idle_style` | `full` | `full` shows "Nothing running" with a chip per appliance; `icons` collapses the idle card to one row: the title plus a round glyph per appliance (tap for details, hover for its state) |
 | `warn_minutes` | `5` | Turn amber when less than this many minutes remain |
 
 ### Appliance options
