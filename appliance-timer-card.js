@@ -5,7 +5,7 @@
  * resources:  /local/appliance-timer-card.js  (JavaScript module)
  * card type:  custom:appliance-timer-card
  */
-const ATC_VERSION = "0.1.1";
+const ATC_VERSION = "0.1.2";
 const ATC_IDLE = ["standby", "not_connected", "unavailable", "unknown", "off", "idle", "none", ""];
 const ATC_ARC = "M 20.3 79.7 A 42 42 0 1 1 79.7 79.7"; // 270° arc, gap at the bottom
 
@@ -148,9 +148,9 @@ ha-card { padding: 20px 22px 22px; overflow: hidden; }
 .chip ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
 .chip .s { color: var(--secondary-text-color); }
 /* idle_style: icons */
-ha-card.compact { padding: 12px 16px; }
-.head.compact { margin-bottom: 0; }
-.glyphs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+ha-card.idle-icons { padding: 12px 16px; }
+.head.idle-head { margin-bottom: 0; }
+.glyphs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: 1 1 auto; min-width: 0; }
 .glyph {
   width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--atc-track); cursor: pointer;
@@ -281,8 +281,8 @@ class ApplianceTimerCard extends HTMLElement {
     if (!running.length && c.idle_style === "icons") {
       const glyphs = `<div class="glyphs">${items.map(({ a, i }) =>
         `<div class="glyph" data-i="${i}" title="${a.name || "Appliance"}"><ha-icon icon="${a.icon || "mdi:power-plug"}"></ha-icon></div>`).join("")}</div>`;
-      const top = c.title ? `<div class="head compact"><span class="title">${c.title}</span>${glyphs}</div>` : glyphs;
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card class="compact">${top}</ha-card>`;
+      const top = c.title ? `<div class="head idle-head"><span class="title">${c.title}</span>${glyphs}</div>` : glyphs;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card class="idle-icons">${top}</ha-card>`;
       this._bindClicks();
       return;
     }
