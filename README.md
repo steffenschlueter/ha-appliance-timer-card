@@ -40,7 +40,8 @@ appliances:
 | `title` | `Appliances` | Card title; set to `""` to hide it |
 | `layout` | `auto` | `auto` (large gauge for one appliance, compact for several), `hero`, `compact` |
 | `hide_when_idle` | `false` | Hide the whole card when nothing is running |
-| `idle_style` | `full` | `full` shows "Nothing running" with a chip per appliance; `icons` collapses the idle card to one row: the title plus a round glyph per appliance (tap for details, hover for its state) |
+| `idle_style` | `full` | `full` shows "Nothing running" with a chip per appliance; `icons` collapses the idle card to one row: the title plus a round glyph per appliance (tap for details, hover for its state); `gauge` shows a full ring per appliance with its idle state in the centre (e.g. a red "Off" for a stove) |
+| `idle_color` | `var(--error-color)` | Ring and text colour for `idle_style: gauge` |
 | `warn_minutes` | `5` | Turn amber when less than this many minutes remain |
 
 ### Appliance options
@@ -56,6 +57,8 @@ appliances:
 | `energy` | Energy entity for the current program |
 | `idle_states` | States that mean "not running" (default: `standby`, `not_connected`, `unavailable`, `unknown`, `off`, `idle`, `none`) |
 | `color` | Accent color for this appliance (any CSS color) |
+| `idle_color` | Per-appliance override of the card's `idle_color` |
+| `idle_label` | Text in the idle ring instead of the entity state (e.g. `Off`) |
 
 Without an `end` or `remaining` entity, the card shows elapsed time instead of a countdown.
 

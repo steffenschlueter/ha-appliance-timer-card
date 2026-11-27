@@ -5,7 +5,7 @@
  * resources:  /local/appliance-timer-card.js  (JavaScript module)
  * card type:  custom:appliance-timer-card
  */
-const ATC_VERSION = "0.1.2";
+const ATC_VERSION = "0.1.3";
 const ATC_IDLE = ["standby", "not_connected", "unavailable", "unknown", "off", "idle", "none", ""];
 const ATC_ARC = "M 20.3 79.7 A 42 42 0 1 1 79.7 79.7"; // 270° arc, gap at the bottom
 
@@ -158,6 +158,13 @@ ha-card.idle-icons { padding: 12px 16px; }
 .glyph:hover { background: color-mix(in srgb, var(--atc-accent) 18%, transparent); }
 .glyph ha-icon { --mdc-icon-size: 18px; color: var(--secondary-text-color); }
 
+/* idle_style: gauge */
+.idle-gauges { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.idle-gauges .appl { flex: 1 1 200px; max-width: 320px; cursor: pointer; }
+.idle-gauges .fg { opacity: 1; }
+.pill:empty { display: none; }
+.idle-gauges .cd { color: var(--c); text-transform: capitalize; }
+
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 `;
 
@@ -286,7 +293,12 @@ class ApplianceTimerCard extends HTMLElement {
       this._bindClicks();
       return;
     }
-    if (!running.length) {
+    if (!running.length && c.idle_style === "gauge") {
+      body = `<div class="idle-gauges">${items.map(({ a, i }) => `<div class="appl hero" data-i="${i}" style="--c:${a.idle_color || c.idle_color || "var(--error-color, #f44336)"}">
+        ${this._head(a)}
+        <div class="gauge big"><svg viewBox="0 0 100 100"><path class="track" d="${ATC_ARC}" pathLength="100"/><path class="fg" d="${ATC_ARC}" pathLength="100" stroke-dasharray="100 100"/></svg><div class="center"><div class="cd" data-f="idle"></div></div></div>
+      </div>`).join("")}</div>`;
+    } else if (!running.length) {
       body = `<div class="idle-msg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>Nothing running</div>
         <div class="chips">${items.map(({ a, i }) =>
           `<div class="chip" data-i="${i}"><ha-icon icon="${a.icon || "mdi:power-plug"}"></ha-icon><span>${a.name || "Appliance"}</span><span class="s" data-f="idle"></span></div>`).join("")}</div>`;
@@ -328,8 +340,12 @@ class ApplianceTimerCard extends HTMLElement {
 
     if (!running.length) {
       items.forEach(({ i, info }) => {
-        const el = this.shadowRoot.querySelector(`.chip[data-i="${i}"]`);
-        if (el) set(el, "idle", info.idleText);
+        const el = this.shadowRoot.querySelector(`.chip[data-i="${i}"], .idle-gauges .appl[data-i="${i}"]`);
+        if (el) {
+          const a = c.appliances[i];
+          set(el, "idle", a.idle_label || info.idleText);
+          set(el, "pill", info.status || "");
+        }
         const g = this.shadowRoot.querySelector(`.glyph[data-i="${i}"]`);
         if (g) g.title = `${c.appliances[i].name || "Appliance"}: ${info.idleText}`;
       });
